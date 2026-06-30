@@ -3,9 +3,39 @@ import pandas as pd
 import numpy as np
 from sklearn.metrics import r2_score, mean_absolute_error, root_mean_squared_error
 from brokenaxes import brokenaxes
+from scipy.stats import gaussian_kde
 
 import matplotlib.pyplot as plt 
 from matplotlib.ticker import AutoMinorLocator 
+
+def distribution_kde(df, column_name, bins=20, bw=0.3):
+    data = df[column_name]
+    # Histogram (counts)
+    counts, edges, _ = plt.hist(
+        data,
+        bins=bins,
+        density=False,
+        alpha=0.4,
+        edgecolor='black'
+    )
+
+    # KDE with adjustable sensitivity
+    kde = gaussian_kde(data, bw_method=bw)
+
+    x = np.linspace(data.min(), data.max(), 500)
+
+    # Convert density -> counts
+    bin_width = edges[1] - edges[0]
+    y = kde(x) * len(data) * bin_width
+
+    plt.plot(x, y, lw=2)
+
+    plt.xlabel(column_name)
+    plt.ylabel("Count")
+    plt.title("Histogram with KDE")
+    plt.grid(alpha=0.3)
+
+    plt.show()
 
 def parity_plot(csv_path, model, filename):
     df = pd.read_csv(csv_path)
@@ -163,6 +193,9 @@ def kfoldplot_double(csv_path, models, filename, target='r2', single=True):
 
     plt.savefig(filename, dpi=300, bbox_inches='tight')
 
+df = pd.read_excel('dataset/dataset.xlsx')
+distribution_kde(df, "HV")
+"""
 model = ["svr_svr", "xgb_svr", "ann_svr", "knn_svr"]
 os.makedirs("figures/statdouble/svr", exist_ok=True)
 csv_path = "resultsSeed0/double/svr/"
@@ -170,6 +203,7 @@ targets = ["r2", "rmse", "mae"]
 for target in targets:
     filename = f"figures/statdouble/svr/{target}.png"
     kfoldplot_double(csv_path, model, filename, target)
+"""
 
 """
 model = ["svr", "xgb", "ann", "knn"]
